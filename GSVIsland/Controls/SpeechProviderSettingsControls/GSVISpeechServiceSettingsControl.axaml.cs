@@ -72,7 +72,7 @@ public partial class GSVISpeechServiceSettingsControl : SpeechProviderControlBas
 
         Settings.PropertyChanged += (_, _) =>
         {
-            ConfigureFileHelper.SaveConfig(
+            ConfigureFileHelper.SaveConfig<GSVISpeechSettings>(
                 Path.Combine(GlobalConstants.PluginConfigFolder, "Settings.json"), Settings);
         };
 
