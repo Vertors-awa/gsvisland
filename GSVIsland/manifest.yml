@@ -1,11 +1,11 @@
 id: GSVIsland
-name: GSVIsland
-description: 使 Classisland 的语音服务适配 GPT-SoVITS 推理特化包（GSVI）的 API
+name: ACGNAI TTS
+description: 将 ACGNAI OpenAI 兼容 TTS 接口接入 ClassIsland 语音服务
 entranceAssembly: "GSVIsland.dll"
-url: https://github.com/Gamma13-Software/GSVIsland
-version: 2.0.0.1
+url: https://github.com/tbtb20110110/gsvisland
+version: 2.0.0.2
 apiVersion: 2.0.0.0
-author: Pulsar33550336
-repoOwner: Gamma13-Software
-repoName: GSVIsland
+author: tbtb20110110
+repoOwner: tbtb20110110
+repoName: gsvisland
 assetsRoot: master/GSVIsland

@@ -2,269 +2,84 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace GSVIsland.Models;
 
+/// <summary>
+/// ACGNAI OpenAI-compatible TTS settings.
+/// </summary>
 public class GSVISpeechSettings : ObservableRecipient
 {
-    private string _gSVIServerUrl = "https://gsv2p.acgnai.top";
-    private string _accessToken = "";
-    private string _version = "v4";
-    private string _modelName = "星穹铁道-中文-三月七_ZH";
-    private string _promptTextLang = "中文";
-    private string _emotion = "默认";
-    private string _textLang = "中文";
-    private int _topK = 10;
-    private double _topP = 1;
-    private double _temperature = 1;
-    private string _textSplitMethod = "按标点符号切";
-    private int _batchSize = 1;
-    private double _batchThreshold = 0.75;
-    private bool _splitBucket = true;
-    private double _speedFactor = 1;
-    private double _fragmentInterval = 0.3;
-    private string _mediaType = "wav";
-    private bool _parallelInfer = true;
-    private double _repetitionPenalty = 1.35;
-    private int _seed = -1;
-    private int _sampleSteps = 16;
-    private bool _ifSr = false;
+    private string _apiBaseUrl = "https://www.acgnai.top/tts/v1";
+    private string _apiKey = "";
+    private string _modelId = "gsv";
+    private string _voice = "";
+    private string _responseFormat = "wav";
+    private string _extraParametersJson = "";
 
-    public string GSVIServerUrl
+    public string ApiBaseUrl
     {
-        get { return _gSVIServerUrl; }
+        get => _apiBaseUrl;
         set
         {
-            if (value == _gSVIServerUrl) return;
-            _gSVIServerUrl = value;
+            if (value == _apiBaseUrl) return;
+            _apiBaseUrl = value;
             OnPropertyChanged();
         }
     }
 
-    public string AccessToken
+    public string ApiKey
     {
-        get { return _accessToken; }
+        get => _apiKey;
         set
         {
-            if (value == _accessToken) return;
-            _accessToken = value;
+            if (value == _apiKey) return;
+            _apiKey = value;
             OnPropertyChanged();
         }
     }
 
-    public string Version
+    public string ModelId
     {
-        get { return _version; }
+        get => _modelId;
         set
         {
-            if (value == _version) return;
-            _version = value;
+            if (value == _modelId) return;
+            _modelId = value;
             OnPropertyChanged();
         }
     }
 
-    public string ModelName
+    public string Voice
     {
-        get { return _modelName; }
+        get => _voice;
         set
         {
-            if (value == _modelName) return;
-            _modelName = value;
+            if (value == _voice) return;
+            _voice = value;
             OnPropertyChanged();
         }
     }
 
-    public string PromptTextLang
+    public string ResponseFormat
     {
-        get { return _promptTextLang; }
+        get => _responseFormat;
         set
         {
-            if (value == _promptTextLang) return;
-            _promptTextLang = value;
+            if (value == _responseFormat) return;
+            _responseFormat = value;
             OnPropertyChanged();
         }
     }
 
-    public string Emotion
+    /// <summary>
+    /// Direct HTTP extension fields. The properties are merged into the top-level
+    /// JSON request body as required by the ACGNAI HTTP API.
+    /// </summary>
+    public string ExtraParametersJson
     {
-        get { return _emotion; }
+        get => _extraParametersJson;
         set
         {
-            if (value == _emotion) return;
-            _emotion = value;
-            OnPropertyChanged();
-        }
-    }
-
-    public string TextLang
-    {
-        get { return _textLang; }
-        set
-        {
-            if (value == _textLang) return;
-            _textLang = value;
-            OnPropertyChanged();
-        }
-    }
-
-    public int TopK
-    {
-        get { return _topK; }
-        set
-        {
-            if (value == _topK) return;
-            _topK = value;
-            OnPropertyChanged();
-        }
-    }
-
-    public double TopP
-    {
-        get { return _topP; }
-        set
-        {
-            if (value == _topP) return;
-            _topP = value;
-            OnPropertyChanged();
-        }
-    }
-
-    public double Temperature
-    {
-        get { return _temperature; }
-        set
-        {
-            if (value == _temperature) return;
-            _temperature = value;
-            OnPropertyChanged();
-        }
-    }
-
-    public string TextSplitMethod
-    {
-        get { return _textSplitMethod; }
-        set
-        {
-            if (value == _textSplitMethod) return;
-            _textSplitMethod = value;
-            OnPropertyChanged();
-        }
-    }
-
-    public int BatchSize
-    {
-        get { return _batchSize; }
-        set
-        {
-            if (value == _batchSize) return;
-            _batchSize = value;
-            OnPropertyChanged();
-        }
-    }
-
-    public double BatchThreshold
-    {
-        get { return _batchThreshold; }
-        set
-        {
-            if (value == _batchThreshold) return;
-            _batchThreshold = value;
-            OnPropertyChanged();
-        }
-    }
-
-    public bool SplitBucket
-    {
-        get { return _splitBucket; }
-        set
-        {
-            if (value == _splitBucket) return;
-            _splitBucket = value;
-            OnPropertyChanged();
-        }
-    }
-
-    public double SpeedFactor
-    {
-        get { return _speedFactor; }
-        set
-        {
-            if (value == _speedFactor) return;
-            _speedFactor = value;
-            OnPropertyChanged();
-        }
-    }
-
-    public double FragmentInterval
-    {
-        get { return _fragmentInterval; }
-        set
-        {
-            if (value == _fragmentInterval) return;
-            _fragmentInterval = value;
-            OnPropertyChanged();
-        }
-    }
-
-    public string MediaType
-    {
-        get { return _mediaType; }
-        set
-        {
-            if (value == _mediaType) return;
-            _mediaType = value;
-            OnPropertyChanged();
-        }
-    }
-
-    public bool ParallelInfer
-    {
-        get { return _parallelInfer; }
-        set
-        {
-            if (value == _parallelInfer) return;
-            _parallelInfer = value;
-            OnPropertyChanged();
-        }
-    }
-
-    public double RepetitionPenalty
-    {
-        get { return _repetitionPenalty; }
-        set
-        {
-            if (value == _repetitionPenalty) return;
-            _repetitionPenalty = value;
-            OnPropertyChanged();
-        }
-    }
-
-    public int Seed
-    {
-        get { return _seed; }
-        set
-        {
-            if (value == _seed) return;
-            _seed = value;
-            OnPropertyChanged();
-        }
-    }
-
-    public int SampleSteps
-    {
-        get { return _sampleSteps; }
-        set
-        {
-            if (value == _sampleSteps) return;
-            _sampleSteps = value;
-            OnPropertyChanged();
-        }
-    }
-
-    public bool IfSr
-    {
-        get { return _ifSr; }
-        set
-        {
-            if (value == _ifSr) return;
-            _ifSr = value;
+            if (value == _extraParametersJson) return;
+            _extraParametersJson = value;
             OnPropertyChanged();
         }
     }

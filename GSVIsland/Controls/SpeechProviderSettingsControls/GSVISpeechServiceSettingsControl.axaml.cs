@@ -1,21 +1,64 @@
+using Avalonia.Interactivity;
 using ClassIsland.Core.Abstractions.Controls;
 using ClassIsland.Shared.Helpers;
 using GSVIsland.Models;
+using GSVIsland.Services;
 using GSVIsland.Shared;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
 using System.Runtime.CompilerServices;
-using Avalonia.Controls;
 
 namespace GSVIsland.Controls.SpeechProviderSettingsControls;
 
 /// <summary>
-/// GSVISpeechServiceSettingsControl.xaml 的交互逻辑
+/// ACGNAI TTS provider settings.
 /// </summary>
 public partial class GSVISpeechServiceSettingsControl : SpeechProviderControlBase, INotifyPropertyChanged
 {
-    public GSVISpeechSettings Settings { get; set; } = new();
-    
+    private TtsModelOption? _selectedModel;
+    private bool _isBusy;
+    private string _statusMessage = "请填写 API Key，然后获取模型列表。";
+
+    public GSVISpeechSettings Settings { get; private set; } = new();
+    public ObservableCollection<TtsModelOption> AvailableModels { get; } = new();
+
+    public TtsModelOption? SelectedModel
+    {
+        get => _selectedModel;
+        set
+        {
+            if (ReferenceEquals(_selectedModel, value))
+                return;
+            _selectedModel = value;
+            if (value != null)
+                Settings.ModelId = value.Id;
+            OnPropertyChanged();
+        }
+    }
+
+    public bool IsBusy
+    {
+        get => _isBusy;
+        private set
+        {
+            if (_isBusy == value) return;
+            _isBusy = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public string StatusMessage
+    {
+        get => _statusMessage;
+        private set
+        {
+            if (_statusMessage == value) return;
+            _statusMessage = value;
+            OnPropertyChanged();
+        }
+    }
+
     public GSVISpeechServiceSettingsControl()
     {
         InitializeComponent();
@@ -26,38 +69,60 @@ public partial class GSVISpeechServiceSettingsControl : SpeechProviderControlBas
     {
         Settings = ConfigureFileHelper.LoadConfig<GSVISpeechSettings>(
             Path.Combine(GlobalConstants.PluginConfigFolder, "Settings.json"));
-        
-        Settings.PropertyChanged += (sender, args) =>
+
+        Settings.PropertyChanged += (_, _) =>
         {
             ConfigureFileHelper.SaveConfig<GSVISpeechSettings>(
                 Path.Combine(GlobalConstants.PluginConfigFolder, "Settings.json"), Settings);
         };
-        
-        // 设置数据上下文
-        this.DataContext = this;
+
+        DataContext = this;
     }
 
-    // 密码变更处理
-    private void PasswordChangedHandler(object? sender, TextChangedEventArgs args)
+    private async void RefreshModels_OnClick(object? sender, RoutedEventArgs e)
     {
-        if (sender is Avalonia.Controls.TextBox textBox)
+        if (IsBusy)
+            return;
+
+        try
         {
-            Settings.AccessToken = textBox.Text ?? "";
+            IsBusy = true;
+            StatusMessage = "正在连接 ACGNAI 并读取可用 TTS 模型…";
+
+            var models = await AcgnaiApiClient.GetModelsAsync(
+                Settings.ApiBaseUrl, Settings.ApiKey);
+
+            AvailableModels.Clear();
+            foreach (var model in models)
+                AvailableModels.Add(model);
+
+            if (models.Count == 0)
+            {
+                SelectedModel = null;
+                StatusMessage = "请求成功，但当前账号没有返回可用模型。";
+                return;
+            }
+
+            SelectedModel = models.FirstOrDefault(
+                model => string.Equals(model.Id, Settings.ModelId, StringComparison.Ordinal))
+                ?? models[0];
+
+            StatusMessage = $"获取成功，共 {models.Count} 个模型。当前模型：{SelectedModel.Id}";
+        }
+        catch (Exception exception)
+        {
+            StatusMessage = $"获取模型列表失败：{exception.Message}";
+        }
+        finally
+        {
+            IsBusy = false;
         }
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null)
+    private void OnPropertyChanged([CallerMemberName] string? propertyName = null)
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-    }
-
-    protected bool SetField<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)
-    {
-        if (EqualityComparer<T>.Default.Equals(field, value)) return false;
-        field = value;
-        OnPropertyChanged(propertyName);
-        return true;
     }
 }
