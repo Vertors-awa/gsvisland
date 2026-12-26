@@ -44,8 +44,7 @@
                       HorizontalAlignment="Stretch" />
             <Button Grid.Column="1"
                     Content="获取并填充模型"
-                    Click="RefreshModels_OnClick"
-                    IsEnabled="{Binding IsBusy, Converter={x:Static BooleanNegationConverter.Instance}}" />
+                    Click="RefreshModels_OnClick" />
         </Grid>
 
         <controls:SettingsExpanderItem Content="音色（角色名#声音ID）">
@@ -56,13 +55,11 @@
             </controls:SettingsExpanderItem.Footer>
         </controls:SettingsExpanderItem>
 
-        <controls:SettingsExpanderItem Content="输出格式">
+        <controls:SettingsExpanderItem Content="输出格式（wav / mp3）">
             <controls:SettingsExpanderItem.Footer>
-                <ComboBox SelectedItem="{Binding Settings.ResponseFormat, Mode=TwoWay}"
-                          Width="120">
-                    <ComboBoxItem Content="wav" />
-                    <ComboBoxItem Content="mp3" />
-                </ComboBox>
+                <TextBox Text="{Binding Settings.ResponseFormat, Mode=TwoWay}"
+                         Watermark="wav"
+                         Width="120" />
             </controls:SettingsExpanderItem.Footer>
         </controls:SettingsExpanderItem>
 
@@ -73,7 +70,7 @@
                      AcceptsReturn="True"
                      TextWrapping="Wrap"
                      MinHeight="90"
-                     Watermark="{&quot;textLanguage&quot;:&quot;zh&quot;}" />
+                     Watermark="填写 textLanguage 等模板扩展参数" />
         </controls:SettingsExpander>
 
         <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
